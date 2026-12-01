@@ -9,28 +9,33 @@ def book_list_view(library):
         print(book)
 
 
-def add_book(title, author, year):
-    if title.lower() in library:
-        answer = input(f"Книга \"{title}\" уже существует. Обновить информацию? (да/нет): ")
+def add_book(library, title, author, year):
+    book = library.get(title)
 
-        if answer.lower() == "да":
-            library[title]["author"] = author
-            library[title]["year"] = year
-            print(f"Информация о книге \"{title}\" успешно обновлена.")
-        else:
-            print("Обновление отменено.")
-
-    else:
+    if book is None:
         library[title] = {
             "author": author,
             "year": year,
             "available": None
         }
-        print(f"Книга \"{title}\" успешно добавлена.")
+        print(f'Книга "{title}" успешно добавлена.')
+        return
+
+    answer = input(
+        f'Книга "{title}" уже существует. Обновить информацию? (да/нет): '
+    )
+
+    if answer.lower().strip() != "да":
+        print("Обновление отменено.")
+        return
+
+    book["author"] = author
+    book["year"] = year
+    print(f'Информация о книге "{title}" успешно обновлена.')
 
 
 def remove_book(title):
-    if title.lower() in library:
+    if title in library:
         del library[title]
         print(f"Книга \"{title}\" успешно удалена.")
     else:
@@ -38,19 +43,29 @@ def remove_book(title):
 
 
 def issue_book(title):
-    if title in library:
-        library[title]["available"] = False
-        print(f"Книга \"{title}\" успешно выдана.")
-    else:
+    if title not in library:
         print(f"Книга \"{title}\" не найдена в библиотеке.")
+        return
+
+    if library[title]["available"] is False:
+        print(f"Книга \"{title}\" уже выдана")
+        return
+
+    library[title]["available"] = False
+    print(f"Книга \"{title}\" успешно выдана")
 
 
 def return_book(title):
-    if title in library:
-        library[title]["available"] = True
-        print(f"Книга \"{title}\" успешно возвращена.")
-    else:
+    if title not in library:
         print(f"Книга \"{title}\" не найдена в библиотеке.")
+        return
+
+    if library[title]["available"] is True:
+        print(f"Книга \"{title}\" уже в библиотеке")
+        return
+
+    library[title]["available"] = False
+    print(f"Книга \"{title}\" успешно возвращена")
 
 
 def find_book(title):
@@ -58,23 +73,9 @@ def find_book(title):
         print(f"Название: {title}")
         print(f"Автор: {library[title]['author']}")
         print(f"Год издания: {library[title]['year']}")
-
-        if library[title]["available"] is None:
-            print("Книга в библиотеке, но ее статус не определен")
-        elif library[title]["available"] is False:
-            print("Книга выдана")
-        else:
-            print("Книга доступна")
-
+        print(f"Наличие: {library[title]['available']}")
     else:
         print(f"Книга \"{title}\" не найдена в библиотеке.")
-
-
-def show_menu():
-    print("\nМеню библиотеки:")
-
-    for number, item in menu.items():
-        print(f"{number}. {item[0]}")
 
 
 library = {
@@ -106,10 +107,12 @@ menu = {
 }
 
 while True:
-    show_menu()
+
+    for number, item in menu.items():
+        print(f"{number}. {item[0]}")
 
     try:
-        choice = int(input("Выберите пункт меню: "))
+        choice = int(input("\nВыберите пункт меню: "))
 
         if choice not in menu:
             print("Такого пункта меню нет.")
